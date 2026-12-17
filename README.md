@@ -3,7 +3,6 @@
 [![CI](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml)
 [![JetBrains Marketplace: 7/7 Live](https://img.shields.io/badge/JetBrains_Marketplace-7%2F7_Live-123C70.svg)](https://plugins.jetbrains.com/vendor/past-light)
 [![Free GitHub Actions: 5 Live](https://img.shields.io/badge/GitHub_Actions-5_Free_CI_Gates-181818.svg)](#complementary-free-github-actions-ci-gates)
-[![Glama MCP Server](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates/badge)](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates)
 [![License: MIT](https://img.shields.io/badge/License-MIT-181818.svg)](LICENSE)
 [![Transport: Zero-Port Stdio](https://img.shields.io/badge/MCP_Transport-Zero--Port_Stdio-123C70.svg)](#why-zero-port-local-jvm-gates)
 [![Privacy: 100% Offline](https://img.shields.io/badge/Privacy-100%25_Offline-C72043.svg)](#why-zero-port-local-jvm-gates)
@@ -112,9 +111,7 @@ Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MC
 
 ## Glama MCP Directory
 
-This repository includes a schema-validated [`glama.json`](glama.json) manifest (`https://glama.ai/mcp/schemas/server.json`) maintained by `@PastLiiight`.
-
-[![Glama MCP Server](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates/badge)](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates)
+This repository includes a schema-validated [`glama.json`](glama.json) manifest maintained by `@PastLiiight` for Glama MCP directory indexing.
 
 ## License & Legal
 
