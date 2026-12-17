@@ -1,9 +1,11 @@
 # Local Pre-Commit MCP Gates (Zero-Port Offline Suite for JetBrains & AI Coding Agents)
 
 [![CI](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml)
+[![JetBrains Marketplace: 7/7 Live](https://img.shields.io/badge/JetBrains_Marketplace-7%2F7_Live-123C70.svg)](https://plugins.jetbrains.com/vendor/past-light)
+[![Free GitHub Actions: 5 Live](https://img.shields.io/badge/GitHub_Actions-5_Free_CI_Gates-181818.svg)](#complementary-free-github-actions-ci-gates)
 [![Glama MCP Server](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates/badge)](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates)
 [![License: MIT](https://img.shields.io/badge/License-MIT-181818.svg)](LICENSE)
-[![Transport: Zero-Port Stdio](https://img.shields.io/badge/MCP_Transport-Zero--Port_Stdio-123C70.svg)](#architecture)
+[![Transport: Zero-Port Stdio](https://img.shields.io/badge/MCP_Transport-Zero--Port_Stdio-123C70.svg)](#why-zero-port-local-jvm-gates)
 [![Privacy: 100% Offline](https://img.shields.io/badge/Privacy-100%25_Offline-C72043.svg)](#why-zero-port-local-jvm-gates)
 
 Deterministic, **100% offline, zero-port `stdio` Model Context Protocol (MCP) pre-commit gates** bundled inside JetBrains Marketplace plugins by [Past Light](https://pastlight.dev).
@@ -12,19 +14,19 @@ Connect **Claude Code**, **Cursor**, **OpenAI Codex CLI**, **Windsurf**, and **J
 
 ---
 
-## The 7-Plugin Local MCP Suite
+## The 7-Plugin Local MCP Suite (7/7 Live on JetBrains Marketplace)
 
-Every plugin runs inside JetBrains IDEs (2025.1+: IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, DataGrip, PhpStorm, CLion, RustRover, RubyMine) and ships a self-contained zero-port `*-mcp.jar` (`Java 17+` / bundled JetBrains Runtime).
+Every plugin is **publicly approved and live** on JetBrains Marketplace (2025.1+: IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, DataGrip, PhpStorm, CLion, RustRover, RubyMine) and ships a self-contained zero-port `*-mcp.jar` (`Java 17+` / bundled JetBrains Runtime).
 
-| Plugin | JetBrains Marketplace | Zero-Port MCP Server | What It Blocks / Solves Offline | Core MCP Tools |
-| :--- | :--- | :--- | :--- | :--- |
-| **DiffVise** | [#37455](https://plugins.jetbrains.com/plugin/37455) | `diffvise-mcp.jar` | AI-generated code diffs: leaked secrets/JWTs, permissive SQL/RLS, swallowed errors, hallucinated/typosquatted packages | `audit_staged_diff`, `audit_snippet`, `audit_workspace`, `explain_finding`, `freeze_baseline`, `get_policy`, `export_sarif` |
-| **SchemaBrace** | [#37458](https://plugins.jetbrains.com/plugin/37458) | `schemabrace-mcp.jar` | Production-locking DDL (`ACCESS EXCLUSIVE`/`SHARE`), missing `CONCURRENTLY`, destructive drops, missing Postgres RLS, ORM N+1 | `audit_migrations_diff`, `audit_migration_snippet`, `check_schema_lock_risk`, `plan_zero_downtime_rewrite`, `freeze_migration_baseline`, `get_migration_policy`, `audit_workspace_migrations` |
-| **BurnValve** | [#37459](https://plugins.jetbrains.com/plugin/37459) | `burnvalve-mcp.jar` | Runaway OpenAI/Anthropic/Gemini loops missing `max_tokens`/timeouts, legacy models, Terraform/K8s/Serverless cost bombs & monthly USD budget caps | `audit_spend_diff`, `audit_spend_snippet`, `estimate_patch_burn`, `plan_cost_cap_fixes`, `freeze_spend_baseline`, `get_finops_policy`, `audit_workspace_spend` |
-| **SpecCinch** | [#37460](https://plugins.jetbrains.com/plugin/37460) | `speccinch-mcp.jar` | True Git `HEAD`-vs-staged structural breaking changes across OpenAPI 3, Protobuf/gRPC, GraphQL, AsyncAPI, JSON Schema/Avro & TypeScript DTOs | `audit_contract_diff`, `compare_contract_versions`, `check_consumer_blast_radius`, `plan_compat_migration`, `freeze_contract_baseline`, `get_contract_policy`, `audit_workspace_contracts` |
-| **PiiWeir** | [#37461](https://plugins.jetbrains.com/plugin/37461-piiweir--pii-hipaa-pci-data-flow-leak-gate--mcp) | `piiweir-mcp.jar` | Unredacted PII/HIPAA/PCI-DSS/SOC 2 leaks into logs, OpenTelemetry/Sentry spans, `toString()`/`@JsonIgnore`, URL queries, CSV exports & Luhn-validated PAN literals | `audit_pii_diff`, `audit_pii_snippet`, `get_compliance_matrix`, `plan_redaction_fixes`, `freeze_pii_baseline`, `get_pii_policy`, `audit_workspace_pii` |
-| **LogSieve** | [#37223 (Live)](https://plugins.jetbrains.com/plugin/37223) | `logsieve-mcp.jar` | Multi-GB crash log forensics, error cluster triage, stack-trace extraction without blowing LLM context windows | `analyze_log_file`, `search_error_clusters`, `extract_stack_traces`, `get_timeline_summary` |
-| **CycleCut** | [#37284 (Live)](https://plugins.jetbrains.com/plugin/37284) | `cyclecut-mcp.jar` | Package & module circular dependency detection and minimal feedback-arc cut plans for JVM/Gradle/Maven projects | `detect_cycles`, `plan_cycle_cuts`, `check_architecture_rules` |
+| Plugin | JetBrains Marketplace | 60fps Demo | Zero-Port MCP Server | What It Blocks / Solves Offline | Core MCP Tools |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **DiffVise** | [#37455 (Live)](https://plugins.jetbrains.com/plugin/37455-diffvise--ai-patch-audit-supply-chain-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=TDcwnxmPoK0) | `diffvise-mcp.jar` | AI-generated code diffs: leaked secrets/JWTs, permissive SQL/RLS, swallowed errors, hallucinated/typosquatted packages | `audit_staged_diff`, `audit_snippet`, `audit_workspace`, `explain_finding`, `freeze_baseline`, `get_policy`, `export_sarif` |
+| **SchemaBrace** | [#37458 (Live)](https://plugins.jetbrains.com/plugin/37458-schemabrace--zero-downtime-migration-lock-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=T1i6P1KLN_Y) | `schemabrace-mcp.jar` | Production-locking DDL (`ACCESS EXCLUSIVE`/`SHARE`), missing `CONCURRENTLY`, destructive drops, missing Postgres RLS, ORM N+1 | `audit_migrations_diff`, `audit_migration_snippet`, `check_schema_lock_risk`, `plan_zero_downtime_rewrite`, `freeze_migration_baseline`, `get_migration_policy`, `audit_workspace_migrations` |
+| **BurnValve** | [#37459 (Live)](https://plugins.jetbrains.com/plugin/37459-burnvalve--cloud-finops-ai-spend-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=sY5_yhCiVlw) | `burnvalve-mcp.jar` | Runaway OpenAI/Anthropic/Gemini loops missing `max_tokens`/timeouts, legacy models, Terraform/K8s/Serverless cost bombs & monthly USD budget caps | `audit_spend_diff`, `audit_spend_snippet`, `estimate_patch_burn`, `plan_cost_cap_fixes`, `freeze_spend_baseline`, `get_finops_policy`, `audit_workspace_spend` |
+| **SpecCinch** | [#37460 (Live)](https://plugins.jetbrains.com/plugin/37460-speccinch--api-contract-breaking-change-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=idO6ujGVofo) | `speccinch-mcp.jar` | True Git `HEAD`-vs-staged structural breaking changes across OpenAPI 3, Protobuf/gRPC, GraphQL, AsyncAPI, JSON Schema/Avro & TypeScript DTOs | `audit_contract_diff`, `compare_contract_versions`, `check_consumer_blast_radius`, `plan_compat_migration`, `freeze_contract_baseline`, `get_contract_policy`, `audit_workspace_contracts` |
+| **PiiWeir** | [#37461 (Live)](https://plugins.jetbrains.com/plugin/37461-piiweir--pii-hipaa-pci-data-flow-leak-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=LLgh7fGPyW8) | `piiweir-mcp.jar` | Unredacted PII/HIPAA/PCI-DSS/SOC 2 leaks into logs, OpenTelemetry/Sentry spans, `toString()`/`@JsonIgnore`, URL queries, CSV exports & Luhn-validated PAN literals | `audit_pii_diff`, `audit_pii_snippet`, `get_compliance_matrix`, `plan_redaction_fixes`, `freeze_pii_baseline`, `get_pii_policy`, `audit_workspace_pii` |
+| **LogSieve** | [#37223 (Live)](https://plugins.jetbrains.com/plugin/37223-logsieve--large-log-error-triage--mcp) | [YouTube](https://www.youtube.com/watch?v=ejzqolD0RlU) | `logsieve-mcp.jar` | Multi-GB crash log forensics, error cluster triage, stack-trace extraction without blowing LLM context windows | `analyze_log_file`, `search_error_clusters`, `extract_stack_traces`, `get_timeline_summary` |
+| **CycleCut** | [#37284 (Live)](https://plugins.jetbrains.com/plugin/37284-cyclecut--architecture-guard-cut-planner--mcp) | [YouTube](https://www.youtube.com/watch?v=YXmmsEuvfoM) | `cyclecut-mcp.jar` | Package & module circular dependency detection and minimal feedback-arc cut plans for JVM/Gradle/Maven projects | `detect_cycles`, `plan_cycle_cuts`, `check_architecture_rules` |
 
 > **Freemium Licensing**: Core pre-commit gates, baseline debt freezing, Top-5 findings, and local zero-port MCP connectivity are **Free Forever**. Pro tiers (`$29/yr` Individual · `$79/yr` Organization · **30-day free trial via JetBrains Marketplace**) unlock unlimited findings, full workspace scans, SARIF 2.1.0 & standalone HTML compliance reports, and batch remediation plans via RSA-verified local licensing.
 
@@ -91,6 +93,20 @@ See [`examples/README.md`](examples/README.md) for 6 complete sanitized before/a
 4. Breaking OpenAPI 3, Protobuf tag shifts & GraphQL non-null args (**SpecCinch**)
 5. Unredacted payment PANs, SSNs & PHI flowing into logs & OTel spans (**PiiWeir**)
 6. Multi-GB crash log triage & circular dependency cutting (**LogSieve** & **CycleCut**)
+
+---
+
+## Complementary Free GitHub Actions (CI Gates)
+
+Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MCP) with **pull-request enforcement in CI** using our 5 free, open-source GitHub Actions:
+
+| Gate Domain | Free GitHub Action (PR Enforcement) | Paired JetBrains Plugin + Local MCP |
+| :--- | :--- | :--- |
+| **AI Patch, Secrets & Supply Chain** | **[PastLiiight/diffvise-ai-patch-gate-action](https://github.com/PastLiiight/diffvise-ai-patch-gate-action)** | [DiffVise (#37455)](https://plugins.jetbrains.com/plugin/37455-diffvise--ai-patch-audit-supply-chain-gate--mcp) |
+| **Zero-Downtime SQL & Lock DDL** | **[PastLiiight/schemabrace-migration-gate-action](https://github.com/PastLiiight/schemabrace-migration-gate-action)** | [SchemaBrace (#37458)](https://plugins.jetbrains.com/plugin/37458-schemabrace--zero-downtime-migration-lock-gate--mcp) |
+| **Cloud FinOps & LLM Spend Bombs** | **[PastLiiight/burnvalve-finops-gate-action](https://github.com/PastLiiight/burnvalve-finops-gate-action)** | [BurnValve (#37459)](https://plugins.jetbrains.com/plugin/37459-burnvalve--cloud-finops-ai-spend-gate--mcp) |
+| **API Contract Breaking Changes** | **[PastLiiight/speccinch-contract-gate-action](https://github.com/PastLiiight/speccinch-contract-gate-action)** | [SpecCinch (#37460)](https://plugins.jetbrains.com/plugin/37460-speccinch--api-contract-breaking-change-gate--mcp) |
+| **PII / HIPAA / PCI-DSS Log Leaks** | **[PastLiiight/piiweir-compliance-gate-action](https://github.com/PastLiiight/piiweir-compliance-gate-action)** | [PiiWeir (#37461)](https://plugins.jetbrains.com/plugin/37461-piiweir--pii-hipaa-pci-data-flow-leak-gate--mcp) |
 
 ---
 
