@@ -213,7 +213,53 @@ fun checkout(reqId: String, dto: PatientCheckoutDto, span: Span) {
 
 ---
 
-## Case 6 — LogSieve (`#37223`) & CycleCut (`#37284`): Log Forensics & Dependency Cycle Cuts
+## Case 6 — FaultChoke (`#37470`): Missing Payment `Idempotency-Key`, Retry Storm & Async Event-Loop Blocking
+
+### Before (`BLOCK` — `5/5` Production Outage Modes at Risk)
+
+```java
+@Transactional
+public void settleInvoice(String orderId, long cents) {
+    stripe.charges.create(Map.of("amount", cents, "currency", "usd"));
+    restTemplate.postForEntity("https://ledger.internal/post", orderId, String.class);
+}
+```
+
+```python
+async def sync_partner(payload):
+    while True:
+        try:
+            return requests.post("https://partner.example/v1/sync", json=payload)
+        except Exception:
+            time.sleep(2)
+```
+
+### MCP Gate Verdict
+
+- `verdict`: `BLOCK` (`modesAtRisk = 5/5`)
+- Rules: `FC-IDEM-PAYMENT-KEY`, `FC-TX-EXTERNAL-IO`, `FC-RETRY-UNBOUNDED`, `FC-RETRY-FIXED-SLEEP`, `FC-TIMEOUT-HTTP-MISSING`, `FC-ASYNC-EVENTLOOP-BLOCK`
+
+### After (`PASS` — idempotent key, outbox split, bounded async backoff+jitter)
+
+```java
+RequestOptions opts = RequestOptions.builder().setIdempotencyKey("order-" + orderId).build();
+stripe.charges.create(Map.of("amount", cents, "currency", "usd"), opts);
+transactionTemplate.executeWithoutResult(status -> outboxRepo.save(orderId, cents));
+```
+
+```python
+async def sync_partner(payload):
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        for attempt in range(1, 5):
+            try:
+                return await client.post("https://partner.example/v1/sync", json=payload)
+            except httpx.TransportError:
+                await asyncio.sleep(min(8.0, 0.5 * (2 ** attempt)) * random.uniform(0.5, 1.0))
+```
+
+---
+
+## Case 7 — LogSieve (`#37223`) & CycleCut (`#37284`): Log Forensics & Dependency Cycle Cuts
 
 - **LogSieve (`logsieve-mcp.jar`)**: Streams multi-gigabyte JVM/production crash logs locally, clusters repeating stack traces, and hands coding agents a compact `<untrusted_data>` root-cause summary instead of burning 200k prompt tokens pasting raw logs.
 - **CycleCut (`cyclecut-mcp.jar`)**: Computes minimal feedback arc sets across tangled JVM/Gradle/Maven package and module cycles so agents refactor the exact smallest dependency edge instead of breaking the build graph.

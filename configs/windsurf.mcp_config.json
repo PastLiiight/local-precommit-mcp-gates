@@ -39,6 +39,30 @@
         "<JETBRAINS_PLUGINS_DIR>/piiweir/mcp/piiweir-mcp.jar",
         "."
       ]
+    },
+    "faultchoke": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/faultchoke/mcp/faultchoke-mcp.jar",
+        "."
+      ]
+    },
+    "logsieve": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/LogSieve/mcp/logsieve-mcp.jar",
+        "."
+      ]
+    },
+    "cyclecut": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/cyclecut/mcp/cyclecut-mcp.jar",
+        "."
+      ]
     }
   }
 }

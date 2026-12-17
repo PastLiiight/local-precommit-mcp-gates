@@ -40,6 +40,14 @@
         "."
       ]
     },
+    "faultchoke": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/faultchoke/mcp/faultchoke-mcp.jar",
+        "."
+      ]
+    },
     "logsieve": {
       "command": "java",
       "args": [

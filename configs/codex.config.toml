@@ -18,6 +18,10 @@ args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/speccinch/mcp/speccinch-mcp.jar", "."]
 command = "java"
 args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/piiweir/mcp/piiweir-mcp.jar", "."]
 
+[mcp_servers.faultchoke]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/faultchoke/mcp/faultchoke-mcp.jar", "."]
+
 [mcp_servers.logsieve]
 command = "java"
 args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/LogSieve/mcp/logsieve-mcp.jar", "."]

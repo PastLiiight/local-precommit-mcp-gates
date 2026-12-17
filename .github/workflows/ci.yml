@@ -27,9 +27,10 @@ jobs:
           assert isinstance(glama["maintainers"], list) and "PastLiiight" in glama["maintainers"]
           for p in sorted(pathlib.Path("configs").glob("*.json")):
               data = json.loads(p.read_text(encoding="utf-8"))
-              assert "mcpServers" in data and len(data["mcpServers"]) >= 5, p
+              assert "mcpServers" in data and len(data["mcpServers"]) == 8, p
+              assert "faultchoke" in data["mcpServers"], p
           toml_txt = pathlib.Path("configs/codex.config.toml").read_text(encoding="utf-8")
-          for slug in ("diffvise", "schemabrace", "burnvalve", "speccinch", "piiweir", "logsieve", "cyclecut"):
+          for slug in ("diffvise", "schemabrace", "burnvalve", "speccinch", "piiweir", "faultchoke", "logsieve", "cyclecut"):
               assert f"[mcp_servers.{slug}]" in toml_txt
           print("STATIC_CONFIGS_OK")
       - name: Verify zero-dependency MCP config generator end-to-end
@@ -45,6 +46,7 @@ jobs:
                   ("burnvalve", "burnvalve-mcp.jar"),
                   ("speccinch", "speccinch-mcp.jar"),
                   ("piiweir", "piiweir-mcp.jar"),
+                  ("faultchoke", "faultchoke-mcp.jar"),
                   ("LogSieve", "logsieve-mcp.jar"),
                   ("cyclecut", "cyclecut-mcp.jar"),
               ]:
@@ -52,31 +54,33 @@ jobs:
                   target.parent.mkdir(parents=True, exist_ok=True)
                   target.write_bytes(b"PK")
               listed = subprocess.run([sys.executable, "generate_mcp_config.py", "--list"], capture_output=True, text=True, check=True)
-              assert len(json.loads(listed.stdout)["gates"]) == 7
+              gates = json.loads(listed.stdout)["gates"]
+              assert len(gates) == 8
+              assert sum(len(g["tools"]) for g in gates) == 55
               for client in ("claude-code", "cursor", "windsurf", "junie"):
                   res = subprocess.run(
                       [sys.executable, "generate_mcp_config.py", "--client", client, "--plugins-dir", str(plugins), "--java", "java", "--workspace", "."],
                       capture_output=True, text=True, check=True,
                   )
                   parsed = json.loads(res.stdout)
-                  assert len(parsed["mcpServers"]) == 7
+                  assert len(parsed["mcpServers"]) == 8
                   for slug, entry in parsed["mcpServers"].items():
                       assert entry["args"][0] == "-jar" and entry["args"][1].endswith(f"{slug}-mcp.jar")
               codex = subprocess.run(
-                  [sys.executable, "generate_mcp_config.py", "--client", "codex", "--plugins-dir", str(plugins), "--java", "java", "--gates", "diffvise,burnvalve"],
+                  [sys.executable, "generate_mcp_config.py", "--client", "codex", "--plugins-dir", str(plugins), "--java", "java", "--gates", "diffvise,faultchoke"],
                   capture_output=True, text=True, check=True,
               )
-              assert "[mcp_servers.diffvise]" in codex.stdout and "[mcp_servers.burnvalve]" in codex.stdout
+              assert "[mcp_servers.diffvise]" in codex.stdout and "[mcp_servers.faultchoke]" in codex.stdout
               out_json = tmp / "merged.mcp.json"
               out_json.write_text(json.dumps({"mcpServers": {"existing": {"command": "echo", "args": ["ok"]}}}), encoding="utf-8")
               wr = subprocess.run(
-                  [sys.executable, "generate_mcp_config.py", "--client", "claude-code", "--plugins-dir", str(plugins), "--java", "java", "--gates", "speccinch,piiweir", "--write", str(out_json)],
+                  [sys.executable, "generate_mcp_config.py", "--client", "claude-code", "--plugins-dir", str(plugins), "--java", "java", "--gates", "speccinch,faultchoke", "--write", str(out_json)],
                   capture_output=True, text=True, check=True,
               )
               summary = json.loads(wr.stdout)
-              assert summary["ok"] is True and summary["configured"] == ["speccinch", "piiweir"]
+              assert summary["ok"] is True and summary["configured"] == ["speccinch", "faultchoke"]
               merged = json.loads(out_json.read_text(encoding="utf-8"))
-              assert set(merged["mcpServers"].keys()) == {"existing", "speccinch", "piiweir"}
+              assert set(merged["mcpServers"].keys()) == {"existing", "speccinch", "faultchoke"}
               print("GENERATOR_E2E_OK")
           finally:
               shutil.rmtree(tmp, ignore_errors=True)
