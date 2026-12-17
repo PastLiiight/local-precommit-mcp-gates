@@ -174,7 +174,7 @@ message ChargeReq {
 
 ---
 
-## Case 5 — PiiWeir: Unredacted Payment PAN, SSN & PHI Leaking to Logs & OTel Spans
+## Case 5 — PiiWeir (`#37461`): Unredacted Payment PAN, SSN & PHI Leaking to Logs & OTel Spans
 
 ### Before (`BLOCK` — `GDPR / HIPAA / PCI-DSS / SOC 2: FAIL`)
 

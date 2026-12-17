@@ -85,8 +85,8 @@ GATES: list[dict[str, Any]] = [
     {
         "slug": "piiweir",
         "name": "PiiWeir",
-        "marketplace_id": "pending",
-        "marketplace_url": "https://pastlight.dev",
+        "marketplace_id": "37461",
+        "marketplace_url": "https://plugins.jetbrains.com/plugin/37461-piiweir--pii-hipaa-pci-data-flow-leak-gate--mcp",
         "jar_name": "piiweir-mcp.jar",
         "folder_hints": ["piiweir"],
         "role": "Offline PII, GDPR, HIPAA, PCI-DSS v4.0 & SOC 2 logging, OTel & serialization leak gate",
