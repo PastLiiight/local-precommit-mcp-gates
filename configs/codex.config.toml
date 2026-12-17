@@ -1,0 +1,27 @@
+[mcp_servers.diffvise]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/diffvise/mcp/diffvise-mcp.jar", "."]
+
+[mcp_servers.schemabrace]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/schemabrace/mcp/schemabrace-mcp.jar", "."]
+
+[mcp_servers.burnvalve]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/burnvalve/mcp/burnvalve-mcp.jar", "."]
+
+[mcp_servers.speccinch]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/speccinch/mcp/speccinch-mcp.jar", "."]
+
+[mcp_servers.piiweir]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/piiweir/mcp/piiweir-mcp.jar", "."]
+
+[mcp_servers.logsieve]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/LogSieve/mcp/logsieve-mcp.jar", "."]
+
+[mcp_servers.cyclecut]
+command = "java"
+args = ["-jar", "<JETBRAINS_PLUGINS_DIR>/cyclecut/mcp/cyclecut-mcp.jar", "."]

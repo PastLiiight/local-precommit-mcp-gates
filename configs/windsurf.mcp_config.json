@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "diffvise": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/diffvise/mcp/diffvise-mcp.jar",
+        "."
+      ]
+    },
+    "schemabrace": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/schemabrace/mcp/schemabrace-mcp.jar",
+        "."
+      ]
+    },
+    "burnvalve": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/burnvalve/mcp/burnvalve-mcp.jar",
+        "."
+      ]
+    },
+    "speccinch": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/speccinch/mcp/speccinch-mcp.jar",
+        "."
+      ]
+    },
+    "piiweir": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/piiweir/mcp/piiweir-mcp.jar",
+        "."
+      ]
+    }
+  }
+}

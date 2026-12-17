@@ -1,0 +1,60 @@
+{
+  "mcpServers": {
+    "diffvise": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/diffvise/mcp/diffvise-mcp.jar",
+        "${workspaceFolder}"
+      ]
+    },
+    "schemabrace": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/schemabrace/mcp/schemabrace-mcp.jar",
+        "${workspaceFolder}"
+      ]
+    },
+    "burnvalve": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/burnvalve/mcp/burnvalve-mcp.jar",
+        "${workspaceFolder}"
+      ]
+    },
+    "speccinch": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/speccinch/mcp/speccinch-mcp.jar",
+        "${workspaceFolder}"
+      ]
+    },
+    "piiweir": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/piiweir/mcp/piiweir-mcp.jar",
+        "${workspaceFolder}"
+      ]
+    },
+    "logsieve": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/LogSieve/mcp/logsieve-mcp.jar",
+        "${workspaceFolder}"
+      ]
+    },
+    "cyclecut": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "<JETBRAINS_PLUGINS_DIR>/cyclecut/mcp/cyclecut-mcp.jar",
+        "${workspaceFolder}"
+      ]
+    }
+  }
+}

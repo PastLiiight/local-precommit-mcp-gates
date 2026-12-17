@@ -1,0 +1,106 @@
+# Local Pre-Commit MCP Gates (Zero-Port Offline Suite for JetBrains & AI Coding Agents)
+
+[![CI](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml)
+[![Glama MCP Server](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates/badge)](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates)
+[![License: MIT](https://img.shields.io/badge/License-MIT-181818.svg)](LICENSE)
+[![Transport: Zero-Port Stdio](https://img.shields.io/badge/MCP_Transport-Zero--Port_Stdio-123C70.svg)](#architecture)
+[![Privacy: 100% Offline](https://img.shields.io/badge/Privacy-100%25_Offline-C72043.svg)](#why-zero-port-local-jvm-gates)
+
+Deterministic, **100% offline, zero-port `stdio` Model Context Protocol (MCP) pre-commit gates** bundled inside JetBrains Marketplace plugins by [Past Light](https://pastlight.dev).
+
+Connect **Claude Code**, **Cursor**, **OpenAI Codex CLI**, **Windsurf**, and **JetBrains AI / Junie** directly to local JVM analyzers—catching leaked secrets, table-locking migrations, runaway LLM/cloud cost bombs, breaking API contracts, PII/HIPAA/PCI log leaks, crash log root causes, and dependency cycles **before code ever hits Git**, with **zero cloud uploads, zero API keys, and zero open localhost TCP ports**.
+
+---
+
+## The 7-Plugin Local MCP Suite
+
+Every plugin runs inside JetBrains IDEs (2025.1+: IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, DataGrip, PhpStorm, CLion, RustRover, RubyMine) and ships a self-contained zero-port `*-mcp.jar` (`Java 17+` / bundled JetBrains Runtime).
+
+| Plugin | JetBrains Marketplace | Zero-Port MCP Server | What It Blocks / Solves Offline | Core MCP Tools |
+| :--- | :--- | :--- | :--- | :--- |
+| **DiffVise** | [#37455](https://plugins.jetbrains.com/plugin/37455) | `diffvise-mcp.jar` | AI-generated code diffs: leaked secrets/JWTs, permissive SQL/RLS, swallowed errors, hallucinated/typosquatted packages | `audit_staged_diff`, `audit_snippet`, `audit_workspace`, `explain_finding`, `freeze_baseline`, `get_policy`, `export_sarif` |
+| **SchemaBrace** | [#37458](https://plugins.jetbrains.com/plugin/37458) | `schemabrace-mcp.jar` | Production-locking DDL (`ACCESS EXCLUSIVE`/`SHARE`), missing `CONCURRENTLY`, destructive drops, missing Postgres RLS, ORM N+1 | `audit_migrations_diff`, `audit_migration_snippet`, `check_schema_lock_risk`, `plan_zero_downtime_rewrite`, `freeze_migration_baseline`, `get_migration_policy`, `audit_workspace_migrations` |
+| **BurnValve** | [#37459](https://plugins.jetbrains.com/plugin/37459) | `burnvalve-mcp.jar` | Runaway OpenAI/Anthropic/Gemini loops missing `max_tokens`/timeouts, legacy models, Terraform/K8s/Serverless cost bombs & monthly USD budget caps | `audit_spend_diff`, `audit_spend_snippet`, `estimate_patch_burn`, `plan_cost_cap_fixes`, `freeze_spend_baseline`, `get_finops_policy`, `audit_workspace_spend` |
+| **SpecCinch** | [#37460](https://plugins.jetbrains.com/plugin/37460) | `speccinch-mcp.jar` | True Git `HEAD`-vs-staged structural breaking changes across OpenAPI 3, Protobuf/gRPC, GraphQL, AsyncAPI, JSON Schema/Avro & TypeScript DTOs | `audit_contract_diff`, `compare_contract_versions`, `check_consumer_blast_radius`, `plan_compat_migration`, `freeze_contract_baseline`, `get_contract_policy`, `audit_workspace_contracts` |
+| **PiiWeir** | [Past Light Catalog](https://pastlight.dev) | `piiweir-mcp.jar` | Unredacted PII/HIPAA/PCI-DSS/SOC 2 leaks into logs, OpenTelemetry/Sentry spans, `toString()`/`@JsonIgnore`, URL queries, CSV exports & Luhn-validated PAN literals | `audit_pii_diff`, `audit_pii_snippet`, `get_compliance_matrix`, `plan_redaction_fixes`, `freeze_pii_baseline`, `get_pii_policy`, `audit_workspace_pii` |
+| **LogSieve** | [#37223 (Live)](https://plugins.jetbrains.com/plugin/37223) | `logsieve-mcp.jar` | Multi-GB crash log forensics, error cluster triage, stack-trace extraction without blowing LLM context windows | `analyze_log_file`, `search_error_clusters`, `extract_stack_traces`, `get_timeline_summary` |
+| **CycleCut** | [#37284 (Live)](https://plugins.jetbrains.com/plugin/37284) | `cyclecut-mcp.jar` | Package & module circular dependency detection and minimal feedback-arc cut plans for JVM/Gradle/Maven projects | `detect_cycles`, `plan_cycle_cuts`, `check_architecture_rules` |
+
+> **Freemium Licensing**: Core pre-commit gates, baseline debt freezing, Top-5 findings, and local zero-port MCP connectivity are **Free Forever**. Pro tiers (`$29/yr` Individual · `$79/yr` Organization · **30-day free trial via JetBrains Marketplace**) unlock unlimited findings, full workspace scans, SARIF 2.1.0 & standalone HTML compliance reports, and batch remediation plans via RSA-verified local licensing.
+
+---
+
+## 30-Second Quickstart
+
+### 1. Install the plugins you want from JetBrains Marketplace
+
+Search **DiffVise**, **SchemaBrace**, **BurnValve**, **SpecCinch**, **PiiWeir**, **LogSieve**, or **CycleCut** inside `Settings → Plugins → Marketplace` (no IDE restart required).
+
+### 2. Auto-generate exact client config with `generate_mcp_config.py`
+
+Zero external dependencies (Python 3.9+ stdlib only). Automatically discovers installed JetBrains plugin directories and bundled JetBrains Runtime (`jbr`) across **Windows, macOS, and Linux**:
+
+```bash
+# Claude Code (.mcp.json in current repo)
+python generate_mcp_config.py --client claude-code --workspace . --write .mcp.json
+
+# Cursor (.cursor/mcp.json)
+python generate_mcp_config.py --client cursor --workspace . --write .cursor/mcp.json
+
+# OpenAI Codex CLI (~/.codex/config.toml snippet)
+python generate_mcp_config.py --client codex --workspace .
+
+# Windsurf
+python generate_mcp_config.py --client windsurf --workspace .
+
+# JetBrains AI / Junie (.junie/mcp/mcp.json)
+python generate_mcp_config.py --client junie --workspace . --write .junie/mcp/mcp.json
+
+# Select specific gates only
+python generate_mcp_config.py --client claude-code --gates diffvise,schemabrace,piiweir --workspace .
+```
+
+Ready-to-copy static templates are also available under [`configs/`](configs/):
+- [`configs/claude-code.mcp.json`](configs/claude-code.mcp.json)
+- [`configs/cursor.mcp.json`](configs/cursor.mcp.json)
+- [`configs/codex.config.toml`](configs/codex.config.toml)
+- [`configs/windsurf.mcp_config.json`](configs/windsurf.mcp_config.json)
+- [`configs/junie.mcp.json`](configs/junie.mcp.json)
+
+---
+
+## Why Zero-Port Local JVM Gates?
+
+| Dimension | Cloud Code-Review SaaS | Localhost HTTP MCP Daemon | Past Light Zero-Port Stdio JVM Gates |
+| :--- | :--- | :--- | :--- |
+| **Source code leaves laptop?** | Yes (uploaded to 3rd-party API) | Sometimes / telemetry | **Never (100% offline JVM)** |
+| **Open localhost TCP port?** | N/A | Yes (`127.0.0.1:xxxx` CSRF/DNS-rebinding risk) | **Zero open ports (pure `stdin`/`stdout`)** |
+| **Median pre-commit audit latency** | 8–45 seconds (PR webhook round-trip) | 200–1,500 ms | **15–60 ms (local JVM + Git diff)** |
+| **Prompt-injection protection** | Varies | Often raw text | **`<untrusted_data>` fencing + bidi stripping** |
+| **Secret / PAN self-redaction** | Often echoed in PR comments | Varies | **Automatic Luhn PAN / SSN / JWT / token redaction** |
+| **Works in HIPAA / PCI / Air-Gapped repos?** | Requires BAA / DPA / firewall exceptions | Blocked by strict port policies | **Yes, out of the box** |
+
+---
+
+## Real Before / After Cases
+
+See [`examples/README.md`](examples/README.md) for 6 complete sanitized before/after interceptions covering:
+1. Secret leaks, permissive Postgres RLS, swallowed errors & hallucinated packages (**DiffVise**)
+2. Non-concurrent index locks & `ALTER COLUMN TYPE` rewrites (**SchemaBrace**)
+3. Unbounded LLM loops & `+$23,700/mo` Terraform/Lambda cost bombs (**BurnValve**)
+4. Breaking OpenAPI 3, Protobuf tag shifts & GraphQL non-null args (**SpecCinch**)
+5. Unredacted payment PANs, SSNs & PHI flowing into logs & OTel spans (**PiiWeir**)
+6. Multi-GB crash log triage & circular dependency cutting (**LogSieve** & **CycleCut**)
+
+---
+
+## Glama MCP Directory
+
+This repository includes a schema-validated [`glama.json`](glama.json) manifest (`https://glama.ai/mcp/schemas/server.json`) maintained by `@PastLiiight`.
+
+[![Glama MCP Server](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates/badge)](https://glama.ai/mcp/servers/@PastLiiight/local-precommit-mcp-gates)
+
+## License & Legal
+
+- This configuration hub and `generate_mcp_config.py` are released under the [MIT License](LICENSE).
+- JetBrains Marketplace plugins: [Privacy Policy](https://pastlight.dev/privacy.html) · [EULA](https://pastlight.dev/eula.html) · [Past Light](https://pastlight.dev)
