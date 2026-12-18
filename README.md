@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml)
 [![Official MCP Registry: Active](https://img.shields.io/badge/Official_MCP_Registry-Active-123C70.svg)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.PastLiiight%2Flocal-precommit-mcp-gates/versions/latest)
+[![PastLiiight/local-precommit-mcp-gates MCP server](https://glama.ai/mcp/servers/PastLiiight/local-precommit-mcp-gates/badges/score.svg)](https://glama.ai/mcp/servers/PastLiiight/local-precommit-mcp-gates)
 [![JetBrains Marketplace: 8-Plugin Suite](https://img.shields.io/badge/JetBrains_Marketplace-8_Plugins_%C2%B7_55_MCP_Tools-123C70.svg)](https://plugins.jetbrains.com/vendor/past-light)
 [![Free GitHub Actions: 6 Live](https://img.shields.io/badge/GitHub_Actions-6_Free_CI_Gates-181818.svg)](#complementary-free-github-actions-ci-gates)
 [![License: MIT](https://img.shields.io/badge/License-MIT-181818.svg)](LICENSE)
@@ -168,7 +169,18 @@ Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MC
 ## Official MCP Registry & Glama Directory
 
 - **Official MCP Registry**: Live at [`io.github.PastLiiight/local-precommit-mcp-gates`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.PastLiiight%2Flocal-precommit-mcp-gates/versions/latest) via schema-validated [`server.json`](server.json) and GitHub Actions OIDC (`mcp-publisher`).
-- **Glama MCP Directory**: Includes a schema-validated [`glama.json`](glama.json) manifest maintained by `@PastLiiight` plus a hardened, minimal, non-root [`Dockerfile`](Dockerfile) for Glama automated quality and security inspection.
+- **Glama MCP Directory**: Live at [glama.ai/mcp/servers/PastLiiight/local-precommit-mcp-gates](https://glama.ai/mcp/servers/PastLiiight/local-precommit-mcp-gates) with schema-validated [`glama.json`](glama.json) and a hardened non-root [`Dockerfile`](Dockerfile).
+
+### Try Online on Glama MCP Directory & Inspector
+
+<a href="https://glama.ai/mcp/servers/PastLiiight/local-precommit-mcp-gates">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/PastLiiight/local-precommit-mcp-gates/badge" alt="Past Light Local Pre-Commit MCP Gates MCP server" />
+</a>
+
+Visit the [Glama MCP Server Listing](https://glama.ai/mcp/servers/PastLiiight/local-precommit-mcp-gates) before installing locally to:
+
+- browse the server's tools and check its quality score
+- test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
 
