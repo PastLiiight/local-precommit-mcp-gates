@@ -120,11 +120,11 @@ Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MC
 
 ---
 
-## Enterprise Self-Hosted MCP
+## Enterprise Self-Hosted MCP & Team Offline Licensing
 
 - **Local Workstation `stdio` vs. Shared Production MCP**: The 8 JetBrains plugins in this repository provide zero-port local `stdio` pre-commit gates for individual developer workstations—keeping credentials off the network during local coding.
-- **Multi-Team Production Delivery**: Organizations needing shared internal MCP infrastructure (self-hosted **Streamable HTTP + OAuth identity binding + centralized audit log Docker** containers) or an independent security audit of an existing MCP server can review fixed-scope deliverables at **[pastlight.dev/ai-rescue.html](https://pastlight.dev/ai-rescue.html)** (`$490` MCP Security Audit · `$1,800–$3,500` private container delivery).
-- **Zero Production Data Access**: All private container builds and security reviews are engineered strictly from sanitized OpenAPI, SQL, or DTO schemas without touching live customer databases or secrets.
+- **Multi-Team Production Delivery**: Organizations needing shared internal MCP infrastructure (self-hosted **Streamable HTTP + OAuth identity binding + centralized audit log Docker** containers) or an independent security audit of an existing MCP server can review fixed-scope deliverables at **[pastlight.dev/ai-rescue.html](https://pastlight.dev/ai-rescue.html)** (`$490` MCP Security Audit · `$1,800–$3,500` private Docker container delivery).
+- **Air-Gapped & Team Offline Licensing**: Engineering teams requiring direct-invoice multi-seat bundles, offline IDE plugin deployment, or custom `.yml` RE2/J rule packs can reach us via **[pastlight.dev](https://pastlight.dev/)** or **[pastlight.dev/ai-rescue.html](https://pastlight.dev/ai-rescue.html)**—all private container builds and reviews run strictly against sanitized OpenAPI, SQL, or DTO schemas with zero production data access.
 
 ---
 
