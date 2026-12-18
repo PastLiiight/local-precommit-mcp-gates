@@ -8,7 +8,7 @@
 [![Transport: Zero-Port Stdio](https://img.shields.io/badge/MCP_Transport-Zero--Port_Stdio-123C70.svg)](#why-zero-port-local-jvm-gates)
 [![Privacy: 100% Offline](https://img.shields.io/badge/Privacy-100%25_Offline-C72043.svg)](#why-zero-port-local-jvm-gates)
 
-Deterministic, **100% offline, zero-port `stdio` Model Context Protocol (MCP) pre-commit gates** by [Past Light](https://pastlight.dev) — combining a **standalone MIT zero-dependency Python `stdio` MCP server** ([`mcp_server.py`](mcp_server.py), 5 instant pre-commit tools with zero IDE prerequisite) with an optional auto-configurator ([`generate_mcp_config.py`](generate_mcp_config.py)) for **7 publicly downloadable JetBrains Marketplace local JVM MCP plugins (48 deep AST/bytecode tools; plus FaultChoke listing pending Marketplace build review)**.
+Deterministic, **100% offline, zero-port `stdio` Model Context Protocol (MCP) pre-commit gates** by [Past Light](https://pastlight.dev) — combining a **standalone MIT zero-dependency Python `stdio` MCP server** ([`mcp_server.py`](mcp_server.py) + hardened non-root [`Dockerfile`](Dockerfile), 5 instant pre-commit tools with zero IDE prerequisite), **all 8/8 publicly live JetBrains Marketplace local JVM MCP plugins (55 deep AST/bytecode tools, including FaultChoke v1.0.0 `#37470`)** via [`generate_mcp_config.py`](generate_mcp_config.py), and **6/6 free GitHub Marketplace CI Actions**.
 
 Connect **Claude Code**, **Cursor**, **OpenAI Codex CLI**, **Windsurf**, and **JetBrains AI / Junie** directly to offline pre-commit analyzers—catching leaked secrets, table-locking SQL migrations & RLS flaws, unredacted PII/HIPAA/PCI log leaks, payment idempotency/webhook/retry-storm traps, runaway LLM/cloud spend, breaking API contracts, crash log root causes, and dependency cycles **before code ever hits Git**, with **zero cloud uploads, zero API keys, and zero open localhost TCP ports**.
 
@@ -37,9 +37,36 @@ Run [`mcp_server.py`](mcp_server.py) directly with Python 3.9+ stdlib only (zero
 | `check_reliability_guards` | Payment charge calls missing `Idempotency-Key`, unverified Stripe webhooks, untimed HTTP calls, backoff-free retry loops |
 | `audit_staged_diff` | Runs all 4 deterministic gates above against `git diff --cached` inside the canonical workspace root |
 
+### Docker Quickstart (Non-Root, Zero-Dependency, Glama Inspection Ready)
+
+Build and run the minimal non-root `python:3.12-slim-bookworm` container (`USER mcp`, `PYTHONUNBUFFERED=1`, zero open TCP ports, zero external pip packages):
+
+```bash
+docker build -t pastlight-precommit-mcp-gates .
+docker run -i --rm -v "$(pwd):/workspace:ro" pastlight-precommit-mcp-gates --workspace /workspace
+```
+
+MCP client configuration using Docker `stdio`:
+
+```json
+{
+  "mcpServers": {
+    "pastlight-precommit-gates": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-v", "/path/to/repo:/workspace:ro",
+        "pastlight-precommit-mcp-gates",
+        "--workspace", "/workspace"
+      ]
+    }
+  }
+}
+```
+
 ---
 
-## Option B: Deep IDE & JVM MCP Plugin Suite (7 Live Marketplace Builds + FaultChoke Pending Build Approval)
+## Option B: Deep IDE & JVM MCP Plugin Suite (All 8/8 Live on JetBrains Marketplace · 55 Local MCP Tools)
 
 Every live plugin targets IntelliJ Platform 2025.1+ (including free IntelliJ IDEA Community & PyCharm Community editions via `com.intellij.modules.platform`, plus CycleCut for JVM/Community/Ultimate) and ships a self-contained zero-port `*-mcp.jar` (`Java 17+` / bundled JetBrains Runtime).
 
@@ -50,7 +77,7 @@ Every live plugin targets IntelliJ Platform 2025.1+ (including free IntelliJ IDE
 | **BurnValve** | [#37459](https://plugins.jetbrains.com/plugin/37459-burnvalve--cloud-finops-ai-spend-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=sY5_yhCiVlw) | `burnvalve-mcp.jar` | Runaway OpenAI/Anthropic/Gemini loops missing `max_tokens`/timeouts, legacy models, Terraform/K8s/Serverless cost bombs & monthly USD budget caps | 7 tools: `audit_spend_diff`, `audit_spend_snippet`, `estimate_patch_burn`, `plan_cost_cap_fixes`, `freeze_spend_baseline`, `get_finops_policy`, `audit_workspace_spend` |
 | **SpecCinch** | [#37460](https://plugins.jetbrains.com/plugin/37460-speccinch--api-contract-breaking-change-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=idO6ujGVofo) | `speccinch-mcp.jar` | True Git `HEAD`-vs-staged structural breaking changes across OpenAPI 3, Protobuf/gRPC, GraphQL, AsyncAPI, JSON Schema/Avro & TypeScript DTOs | 7 tools: `audit_contract_diff`, `compare_contract_versions`, `check_consumer_blast_radius`, `plan_compat_migration`, `freeze_contract_baseline`, `get_contract_policy`, `audit_workspace_contracts` |
 | **PiiWeir** | [#37461](https://plugins.jetbrains.com/plugin/37461-piiweir--pii-hipaa-pci-data-flow-leak-gate--mcp) | [YouTube](https://www.youtube.com/watch?v=LLgh7fGPyW8) | `piiweir-mcp.jar` | Unredacted PII/HIPAA/PCI-DSS/SOC 2 leaks into logs, OpenTelemetry/Sentry spans, `toString()`/`@JsonIgnore`, URL queries, CSV exports & Luhn-validated PAN literals | 7 tools: `audit_pii_diff`, `audit_pii_snippet`, `get_compliance_matrix`, `plan_redaction_fixes`, `freeze_pii_baseline`, `get_pii_policy`, `audit_workspace_pii` |
-| **FaultChoke** | [#37470](https://plugins.jetbrains.com/plugin/37470-faultchoke--idempotency-retry-storm--concurrency-gate--mcp) *(Marketplace build pending review; standalone MCP tool `check_reliability_guards` & free GitHub Action live)* | [YouTube](https://youtu.be/SNnoxRFWKQo) | `faultchoke-mcp.jar` | 3 AM production outages: payment charges missing `Idempotency-Key`, fixed-interval retry storms, missing HTTP/DB timeouts, `@Transactional` external I/O & AOP self-invocation, Python/Node async blocking & Go goroutine/socket leaks | 7 tools: `audit_reliability_diff`, `audit_reliability_snippet`, `get_outage_matrix`, `plan_resilience_fixes`, `freeze_reliability_baseline`, `get_reliability_policy`, `audit_workspace_reliability` |
+| **FaultChoke** | [#37470](https://plugins.jetbrains.com/plugin/37470-faultchoke--idempotency-retry-storm--concurrency-gate--mcp) | [YouTube](https://youtu.be/SNnoxRFWKQo) | `faultchoke-mcp.jar` | 3 AM production outages: payment charges missing `Idempotency-Key`, fixed-interval retry storms, missing HTTP/DB timeouts, `@Transactional` external I/O & AOP self-invocation, Python/Node async blocking & Go goroutine/socket leaks | 7 tools: `audit_reliability_diff`, `audit_reliability_snippet`, `get_outage_matrix`, `plan_resilience_fixes`, `freeze_reliability_baseline`, `get_reliability_policy`, `audit_workspace_reliability` |
 | **LogSieve** | [#37223](https://plugins.jetbrains.com/plugin/37223-logsieve--large-log-error-triage--mcp) | [YouTube](https://www.youtube.com/watch?v=ejzqolD0RlU) | `logsieve-mcp.jar` | Multi-GB crash log forensics, error cluster triage, stack-trace extraction without blowing LLM context windows | 7 tools: `cluster_log_errors`, `diff_log_errors`, `list_log_files`, `incident_briefing`, `summarize_log_overview`, `query_log_window`, `trace_request_logs` |
 | **CycleCut** | [#37284](https://plugins.jetbrains.com/plugin/37284-cyclecut--architecture-guard-cut-planner--mcp) | [YouTube](https://www.youtube.com/watch?v=YXmmsEuvfoM) | `cyclecut-mcp.jar` | Package & module circular dependency detection and minimal feedback-arc cut plans for JVM/Gradle/Maven projects | 6 tools: `repo_health_summary`, `check_arch_diff`, `plan_cycle_cut`, `simulate_cut`, `freeze_baseline`, `get_allowed_boundaries` |
 
@@ -125,7 +152,7 @@ See [`examples/README.md`](examples/README.md) for 7 complete sanitized before/a
 
 ## Complementary Free GitHub Actions (CI Gates)
 
-Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MCP) with **pull-request enforcement in CI** using our 6 free, open-source GitHub Actions:
+Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MCP) with **pull-request enforcement in CI** using all **6/6 live, free, open-source GitHub Marketplace Actions**:
 
 | Gate Domain | Free GitHub Action (PR Enforcement) | Paired JetBrains Plugin + Local MCP |
 | :--- | :--- | :--- |
@@ -141,7 +168,7 @@ Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MC
 ## Official MCP Registry & Glama Directory
 
 - **Official MCP Registry**: Live at [`io.github.PastLiiight/local-precommit-mcp-gates`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.PastLiiight%2Flocal-precommit-mcp-gates/versions/latest) via schema-validated [`server.json`](server.json) and GitHub Actions OIDC (`mcp-publisher`).
-- **Glama MCP Directory**: Includes a schema-validated [`glama.json`](glama.json) manifest maintained by `@PastLiiight` for Glama MCP directory indexing.
+- **Glama MCP Directory**: Includes a schema-validated [`glama.json`](glama.json) manifest maintained by `@PastLiiight` plus a hardened, minimal, non-root [`Dockerfile`](Dockerfile) for Glama automated quality and security inspection.
 
 ---
 

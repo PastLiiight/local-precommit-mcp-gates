@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 SERVER_NAME = "pastlight-local-precommit-mcp-gates"
-SERVER_VERSION = "1.2.0"
+SERVER_VERSION = "1.2.1"
 PROTOCOL_VERSION = "2024-11-05"
 MAX_FILE_BYTES = 512 * 1024
 SKIP_DIRS = {
@@ -89,58 +89,99 @@ BACKOFF_RE = re.compile(r"(?i)(?:backoff|jitter|exponential|2\s*\*\*)")
 
 BIDI_RE = re.compile(r"[\u202a-\u202e\u2066-\u2069\u200e\u200f]")
 
+READ_ONLY_ANNOTATIONS = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
+
 TOOLS = [
     {
         "name": "scan_secrets",
-        "description": "Scan a workspace file, directory, or code snippet offline for leaked API keys, tokens, private keys, and DB credentials with automatic redaction.",
+        "description": "Scan a workspace file, directory, or raw code snippet completely offline for leaked API keys (GitHub, OpenAI, Stripe, AWS, Google, Slack), private key blocks, Supabase service_role JWTs, and database URIs with passwords. Pass 'content' to inspect an inline snippet or 'path' to scan inside the workspace root (defaults to '.'). Read-only and zero-network: never modifies files and redacts all matched secrets in output. Returns JSON with files_scanned, finding_count, and findings (rule, severity, location, redacted match, fenced excerpt).",
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
-                "path": {"type": "string", "description": "Relative file or directory path inside workspace"},
-                "content": {"type": "string", "description": "Raw code or diff snippet to scan instead of a file path"},
+                "path": {
+                    "type": "string",
+                    "description": "Relative file or directory path inside the canonical workspace root (defaults to '.'). Ignored when 'content' is non-empty.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Inline source code or git diff snippet to scan instead of reading files from disk.",
+                },
             },
         },
+        "annotations": {**READ_ONLY_ANNOTATIONS, "title": "Offline Secret Scanner"},
     },
     {
         "name": "check_sql_migrations",
-        "description": "Audit SQL migrations or DDL snippets offline for PostgreSQL table locks, non-concurrent index builds, destructive drops, and permissive or disabled RLS.",
+        "description": "Audit PostgreSQL or generic SQL migration files or snippets completely offline for production table-locking DDL (non-concurrent CREATE/DROP INDEX, ALTER COLUMN TYPE rewrites, explicit LOCK TABLE), destructive DROP/TRUNCATE statements, disabled Row-Level Security, permissive USING (true) RLS policies, and CREATE TABLE without ENABLE ROW LEVEL SECURITY. Pass 'content' for inline SQL or 'path' for a .sql file or migrations folder (defaults to '.'). Read-only and zero-network. Returns JSON with files_scanned, finding_count, and findings with remediation advice.",
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
-                "path": {"type": "string", "description": "Relative .sql file or migrations directory inside workspace"},
-                "content": {"type": "string", "description": "Raw SQL migration snippet to audit"},
+                "path": {
+                    "type": "string",
+                    "description": "Relative .sql file or migrations directory path inside the workspace root (defaults to '.'). Ignored when 'content' is non-empty.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Inline SQL migration DDL snippet to audit directly.",
+                },
             },
         },
+        "annotations": {**READ_ONLY_ANNOTATIONS, "title": "Offline SQL Migration Lock & RLS Gate"},
     },
     {
         "name": "check_pii_logs",
-        "description": "Scan code or logs offline for Luhn-validated payment PANs, SSNs, and unredacted PII/HIPAA/PCI fields written to log sinks.",
+        "description": "Scan source code or log files completely offline for Luhn-validated payment card PAN literals, US Social Security Numbers, and unredacted PII/HIPAA/PCI or Bearer credentials passed into log sinks (console, logger, logging, print, Go log). Pass 'content' for inline code/logs or 'path' for workspace files (defaults to '.'). Read-only and zero-network: all detected SSNs, emails, PANs, and tokens are automatically masked in excerpts. Returns JSON with files_scanned, finding_count, and findings.",
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
-                "path": {"type": "string", "description": "Relative file or directory path inside workspace"},
-                "content": {"type": "string", "description": "Raw source code or log snippet to scan"},
+                "path": {
+                    "type": "string",
+                    "description": "Relative file or directory path inside the workspace root (defaults to '.'). Ignored when 'content' is non-empty.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Inline source code or log excerpt to inspect for PII/PCI/HIPAA leaks.",
+                },
             },
         },
+        "annotations": {**READ_ONLY_ANNOTATIONS, "title": "Offline PII / HIPAA / PCI Log Leak Gate"},
     },
     {
         "name": "check_reliability_guards",
-        "description": "Check backend code offline for missing payment Idempotency-Key, unverified Stripe webhooks, untimed HTTP calls, and backoff-free retry loops.",
+        "description": "Audit backend code completely offline for common production outage hazards: payment charge/intent creation missing Idempotency-Key, Stripe webhook handlers missing signature verification, outbound HTTP calls without explicit timeout/AbortSignal, and retry loops lacking exponential backoff or jitter. Pass 'content' for an inline snippet or 'path' to scan workspace files (defaults to '.'). Read-only and zero-network. Returns JSON with files_scanned, finding_count, and findings with remediation advice.",
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
-                "path": {"type": "string", "description": "Relative file or directory path inside workspace"},
-                "content": {"type": "string", "description": "Raw backend source snippet to inspect"},
+                "path": {
+                    "type": "string",
+                    "description": "Relative file or directory path inside the workspace root (defaults to '.'). Ignored when 'content' is non-empty.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Inline backend code snippet to inspect for idempotency, webhook, timeout, and retry guards.",
+                },
             },
         },
+        "annotations": {**READ_ONLY_ANNOTATIONS, "title": "Offline Payment, Webhook & Retry Reliability Gate"},
     },
     {
         "name": "audit_staged_diff",
-        "description": "Run all offline pre-commit gates (secrets, SQL locks/RLS, PII logs, payment/webhook reliability) against staged git diff inside the workspace.",
+        "description": "Run all four deterministic offline pre-commit gates (secrets, SQL locks/RLS, PII/PCI/HIPAA logs, and payment/webhook/retry reliability) in one pass against added lines from 'git diff --cached' inside the canonical workspace root. Use right before committing to catch issues across staged changes without scanning unchanged files. Read-only and zero-network; requires a git repository and local git binary. Returns JSON with staged_files, finding_count, and findings (or error if git is unavailable).",
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {},
         },
+        "annotations": {**READ_ONLY_ANNOTATIONS, "title": "Unified Staged Git Diff Pre-Commit Gate"},
     },
 ]
 
@@ -400,15 +441,18 @@ def run_text_or_path_gate(
 
 
 def run_staged_diff_audit(workspace: pathlib.Path) -> dict[str, object]:
-    proc = subprocess.run(
-        ["git", "-C", str(workspace.resolve()), "diff", "--cached", "--unified=0"],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(workspace.resolve()), "diff", "--cached", "--unified=0"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except FileNotFoundError:
+        return {"error": "git executable not available in runtime environment", "staged_files": 0, "finding_count": 0, "findings": []}
     if proc.returncode != 0:
-        return {"error": proc.stderr.strip() or "git diff --cached failed", "finding_count": 0, "findings": []}
+        return {"error": proc.stderr.strip() or "git diff --cached failed", "staged_files": 0, "finding_count": 0, "findings": []}
     current_file = "<staged>"
     by_file: dict[str, list[str]] = {}
     for line in proc.stdout.splitlines():
@@ -469,6 +513,12 @@ def handle_message(workspace: pathlib.Path, msg: dict[str, object]) -> dict[str,
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
+    if method == "prompts/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": []}}
+    if method == "resources/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"resources": []}}
+    if method == "resources/templates/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"resourceTemplates": []}}
     if method == "tools/call":
         tool_name = str(params.get("name") or "")
         arguments = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}

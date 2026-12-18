@@ -38,6 +38,12 @@ jobs:
           toml_txt = pathlib.Path("configs/codex.config.toml").read_text(encoding="utf-8")
           for slug in ("diffvise", "schemabrace", "burnvalve", "speccinch", "piiweir", "faultchoke", "logsieve", "cyclecut"):
               assert f"[mcp_servers.{slug}]" in toml_txt
+          df = pathlib.Path("Dockerfile").read_text(encoding="utf-8")
+          assert "FROM python:3.12-slim" in df
+          assert "PYTHONUNBUFFERED=1" in df
+          assert "USER mcp" in df
+          assert 'ENTRYPOINT ["python", "/app/mcp_server.py"]' in df
+          assert not any(line.lstrip().startswith("#") for line in df.splitlines())
           print("STATIC_CONFIGS_OK")
       - name: Verify zero-dependency MCP config generator end-to-end
         shell: python
@@ -104,6 +110,8 @@ jobs:
                   {"jsonrpc": "2.0", "method": "notifications/initialized"},
                   {"jsonrpc": "2.0", "id": 2, "method": "ping"},
                   {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
+                  {"jsonrpc": "2.0", "id": 31, "method": "prompts/list"},
+                  {"jsonrpc": "2.0", "id": 32, "method": "resources/list"},
                   {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "scan_secrets", "arguments": {"content": "TOKEN = '" + fake_tok + "'"}}},
                   {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "check_sql_migrations", "arguments": {"path": "mig.sql"}}},
                   {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "check_reliability_guards", "arguments": {"path": "pay.py"}}},
@@ -118,6 +126,11 @@ jobs:
               by_id = {m["id"]: m for m in out}
               assert by_id[1]["result"]["serverInfo"]["name"] == "pastlight-local-precommit-mcp-gates"
               assert len(by_id[3]["result"]["tools"]) == 5
+              for tool in by_id[3]["result"]["tools"]:
+                  ann = tool.get("annotations", {})
+                  assert ann.get("readOnlyHint") is True and ann.get("destructiveHint") is False and ann.get("openWorldHint") is False
+              assert by_id[31]["result"]["prompts"] == []
+              assert by_id[32]["result"]["resources"] == []
               sec_res = json.loads(by_id[4]["result"]["content"][0]["text"])
               assert sec_res["finding_count"] == 1 and fake_tok not in by_id[4]["result"]["content"][0]["text"]
               sql_res = json.loads(by_id[5]["result"]["content"][0]["text"])
