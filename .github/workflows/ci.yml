@@ -90,3 +90,41 @@ jobs:
               print("GENERATOR_E2E_OK")
           finally:
               shutil.rmtree(tmp, ignore_errors=True)
+      - name: Verify standalone zero-port stdio MCP server (mcp_server.py)
+        shell: python
+        run: |
+          import json, pathlib, shutil, subprocess, sys, tempfile
+          tmp = pathlib.Path(tempfile.mkdtemp(prefix="mcp-srv-ci-"))
+          try:
+              (tmp / "mig.sql").write_text("CREATE INDEX idx_u ON users(email);\nCREATE POLICY p ON users USING (true);\n", encoding="utf-8")
+              (tmp / "pay.py").write_text("def handle_stripe_webhook(req):\n    stripe.paymentIntents.create(amount=500)\n    requests.post('https://example.com')\n", encoding="utf-8")
+              fake_tok = "ghp_" + "9" * 30
+              requests_in = [
+                  {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+                  {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                  {"jsonrpc": "2.0", "id": 2, "method": "ping"},
+                  {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
+                  {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "scan_secrets", "arguments": {"content": "TOKEN = '" + fake_tok + "'"}}},
+                  {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "check_sql_migrations", "arguments": {"path": "mig.sql"}}},
+                  {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "check_reliability_guards", "arguments": {"path": "pay.py"}}},
+                  {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "scan_secrets", "arguments": {"path": "../escape.txt"}}},
+              ]
+              stdin_blob = "\n".join(json.dumps(r) for r in requests_in) + "\n"
+              proc = subprocess.run(
+                  [sys.executable, "mcp_server.py", "--workspace", str(tmp)],
+                  input=stdin_blob, capture_output=True, text=True, check=True,
+              )
+              out = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
+              by_id = {m["id"]: m for m in out}
+              assert by_id[1]["result"]["serverInfo"]["name"] == "pastlight-local-precommit-mcp-gates"
+              assert len(by_id[3]["result"]["tools"]) == 5
+              sec_res = json.loads(by_id[4]["result"]["content"][0]["text"])
+              assert sec_res["finding_count"] == 1 and fake_tok not in by_id[4]["result"]["content"][0]["text"]
+              sql_res = json.loads(by_id[5]["result"]["content"][0]["text"])
+              assert sql_res["finding_count"] >= 2
+              rel_res = json.loads(by_id[6]["result"]["content"][0]["text"])
+              assert rel_res["finding_count"] >= 3
+              assert by_id[7]["result"]["isError"] is True
+              print("MCP_SERVER_STDIO_E2E_OK")
+          finally:
+              shutil.rmtree(tmp, ignore_errors=True)
