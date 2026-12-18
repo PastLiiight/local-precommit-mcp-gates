@@ -1,6 +1,7 @@
 # Local Pre-Commit MCP Gates (Zero-Port Offline Suite for JetBrains & AI Coding Agents)
 
 [![CI](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/local-precommit-mcp-gates/actions/workflows/ci.yml)
+[![Official MCP Registry: Active](https://img.shields.io/badge/Official_MCP_Registry-Active-123C70.svg)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.PastLiiight%2Flocal-precommit-mcp-gates/versions/latest)
 [![JetBrains Marketplace: 8-Plugin Suite](https://img.shields.io/badge/JetBrains_Marketplace-8_Plugins_%C2%B7_55_MCP_Tools-123C70.svg)](https://plugins.jetbrains.com/vendor/past-light)
 [![Free GitHub Actions: 6 Live](https://img.shields.io/badge/GitHub_Actions-6_Free_CI_Gates-181818.svg)](#complementary-free-github-actions-ci-gates)
 [![License: MIT](https://img.shields.io/badge/License-MIT-181818.svg)](LICENSE)
@@ -114,8 +115,18 @@ Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MC
 
 ## Official MCP Registry & Glama Directory
 
-- **Official MCP Registry**: Includes a schema-validated [`server.json`](server.json) (`io.github.PastLiiight/local-precommit-mcp-gates`) published via GitHub Actions OIDC (`mcp-publisher`).
+- **Official MCP Registry**: Live at [`io.github.PastLiiight/local-precommit-mcp-gates`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.PastLiiight%2Flocal-precommit-mcp-gates/versions/latest) via schema-validated [`server.json`](server.json) and GitHub Actions OIDC (`mcp-publisher`).
 - **Glama MCP Directory**: Includes a schema-validated [`glama.json`](glama.json) manifest maintained by `@PastLiiight` for Glama MCP directory indexing.
+
+---
+
+## Enterprise Self-Hosted MCP
+
+- **Local Workstation `stdio` vs. Shared Production MCP**: The 8 JetBrains plugins in this repository provide zero-port local `stdio` pre-commit gates for individual developer workstations—keeping credentials off the network during local coding.
+- **Multi-Team Production Delivery**: Organizations needing shared internal MCP infrastructure (self-hosted **Streamable HTTP + OAuth identity binding + centralized audit log Docker** containers) or an independent security audit of an existing MCP server can review fixed-scope deliverables at **[pastlight.dev/ai-rescue.html](https://pastlight.dev/ai-rescue.html)** (`$490` MCP Security Audit · `$1,800–$3,500` private container delivery).
+- **Zero Production Data Access**: All private container builds and security reviews are engineered strictly from sanitized OpenAPI, SQL, or DTO schemas without touching live customer databases or secrets.
+
+---
 
 ## License & Legal
 
