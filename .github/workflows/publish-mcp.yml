@@ -1,0 +1,68 @@
+name: Publish to MCP Registry
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.36
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Validate server.json with mcp-publisher
+        run: ./mcp-publisher validate
+
+      - name: Authenticate via GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server.json to Official MCP Registry
+        run: ./mcp-publisher publish
+
+      - name: Verify live Official MCP Registry API entry
+        shell: python
+        run: |
+          import json, time, urllib.parse, urllib.request
+          name = urllib.parse.quote("io.github.PastLiiight/local-precommit-mcp-gates", safe="")
+          url = f"https://registry.modelcontextprotocol.io/v0.1/servers/{name}/versions/latest"
+          for attempt in range(5):
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "pastlight-mcp-verify/1.0"})
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      body = json.loads(resp.read().decode("utf-8"))
+                      srv = body.get("server", body)
+                      assert srv.get("name") == "io.github.PastLiiight/local-precommit-mcp-gates", body
+                      print("MCP_REGISTRY_LIVE_OK", srv.get("name"), srv.get("version"))
+                      break
+              except Exception:
+                  if attempt == 4:
+                      raise
+                  time.sleep(3)

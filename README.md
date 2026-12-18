@@ -112,9 +112,10 @@ Pair **local pre-commit feedback** (15–60 ms inside your IDE & AI agent via MC
 
 ---
 
-## Glama MCP Directory
+## Official MCP Registry & Glama Directory
 
-This repository includes a schema-validated [`glama.json`](glama.json) manifest maintained by `@PastLiiight` for Glama MCP directory indexing.
+- **Official MCP Registry**: Includes a schema-validated [`server.json`](server.json) (`io.github.PastLiiight/local-precommit-mcp-gates`) published via GitHub Actions OIDC (`mcp-publisher`).
+- **Glama MCP Directory**: Includes a schema-validated [`glama.json`](glama.json) manifest maintained by `@PastLiiight` for Glama MCP directory indexing.
 
 ## License & Legal
 
