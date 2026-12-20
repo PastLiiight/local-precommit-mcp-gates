@@ -13,6 +13,8 @@ Deterministic, **100% offline, zero-port `stdio` Model Context Protocol (MCP) pr
 
 Connect **Claude Code**, **Cursor**, **OpenAI Codex CLI**, **Windsurf**, and **JetBrains AI / Junie** directly to offline pre-commit analyzers—catching leaked secrets, table-locking SQL migrations & RLS flaws, unredacted PII/HIPAA/PCI log leaks, payment idempotency/webhook/retry-storm traps, runaway LLM/cloud spend, breaking API contracts, crash log root causes, and dependency cycles **before code ever hits Git**, with **zero cloud uploads, zero API keys, and zero open localhost TCP ports**.
 
+> **Securing your own MCP servers in CI?** See our companion single-binary Rust CLI **[PastLiiight/driftchock](https://github.com/PastLiiight/driftchock)** ([v0.1.0 binaries](https://github.com/PastLiiight/driftchock/releases/tag/v0.1.0)) — BYOK cryptographic SHA-256 tool pinning, silent rug-pull & invisible Unicode smuggling detection (SARIF 2.1.0), and `2026-07-28` stateless Streamable-HTTP regression probes.
+
 ---
 
 ## Option A: 5-Second Standalone MIT Python MCP Server (Zero IDE Required)
